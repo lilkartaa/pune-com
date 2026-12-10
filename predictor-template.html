@@ -19,7 +19,22 @@ table{width:100%;border-collapse:collapse;text-align:left}th{font-size:12px;colo
 [hidden]{display:none!important}details{margin:0 0 30px;color:var(--muted)}summary{cursor:pointer;color:var(--accent);width:fit-content}details p{margin:6px 0}code{color:var(--ink)}
 @media(max-width:800px){.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.field:first-child{grid-column:1/-1}.hero{padding-top:25px}}
 @media(max-width:620px){.mast,main{padding-inline:14px}.result-grid{grid-template-columns:1fr;gap:0}.panel{padding:14px}.mast small{font-size:11px}.metrics{gap:5px}.metric{padding:8px 6px}.metric small{font-size:11px}td,th{padding-inline:3px}}
-.destination{max-width:560px}.destination select{font-size:18px}.settings{margin:14px 0 0;border-top:1px solid var(--line);padding-top:10px}.settings .fields{margin-top:12px;grid-template-columns:repeat(4,minmax(0,1fr))}.settings summary{font-weight:600}.actions{min-height:24px}.actions button{padding:4px 10px;font-size:12px}.provider-pick{color:var(--accent);background:transparent;border:0;text-align:left;cursor:pointer;padding:5px 0;text-decoration:underline;text-underline-offset:3px}.selected .provider-pick{font-weight:750}.decision{font-size:clamp(28px,5vw,44px);letter-spacing:-.045em;line-height:1.1;margin:3px 0}.trend{font-size:18px;letter-spacing:0}.actions small{font-size:13px}@media(max-width:680px){.settings .fields{grid-template-columns:1fr 1fr}.settings .field:first-child{grid-column:auto}}.quotes{margin-bottom:14px}.quotes summary{font-weight:700}.quotes p{margin:8px 0;color:var(--muted)}#quote-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}#quote-fields span{font-size:12px;color:var(--muted)}.comparison{overflow-x:auto}.comparison td,.comparison th{font-size:13px}#run{font-size:15px;padding:9px 16px}#maps-status{color:var(--muted);margin-bottom:0}#route-summary{padding-left:20px;margin-bottom:0}button:disabled{opacity:.6;cursor:wait}.hero + .actions{margin:0 0 14px}.hero + .actions button[aria-pressed=false]{background:var(--panel);border-color:var(--line)}#place-search{margin-bottom:12px}#search-status{color:var(--muted)}#search-result a{color:var(--accent)}</style>
+.destination{max-width:560px}.destination select{font-size:18px}.settings{margin:14px 0 0;border-top:1px solid var(--line);padding-top:10px}.settings .fields{margin-top:12px;grid-template-columns:repeat(4,minmax(0,1fr))}.settings summary{font-weight:600}.actions{min-height:24px}.actions button{padding:4px 10px;font-size:12px}.provider-pick{color:var(--accent);background:transparent;border:0;text-align:left;cursor:pointer;padding:5px 0;text-decoration:underline;text-underline-offset:3px}.selected .provider-pick{font-weight:750}.decision{font-size:clamp(28px,5vw,44px);letter-spacing:-.045em;line-height:1.1;margin:3px 0}.trend{font-size:18px;letter-spacing:0}.actions small{font-size:13px}@media(max-width:680px){.settings .fields{grid-template-columns:1fr 1fr}.settings .field:first-child{grid-column:auto}}.quotes{margin-bottom:14px}.quotes summary{font-weight:700}.quotes p{margin:8px 0;color:var(--muted)}#quote-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}#quote-fields span{font-size:12px;color:var(--muted)}.comparison{overflow-x:auto}.comparison td,.comparison th{font-size:13px}#run{font-size:15px;padding:9px 16px}#maps-status{color:var(--muted);margin-bottom:0}button:disabled{opacity:.6;cursor:wait}.hero + .actions{margin:0 0 14px}.hero + .actions button[aria-pressed=false]{background:var(--panel);border-color:var(--line)}#place-search{margin-bottom:12px}#search-status{color:var(--muted)}#search-result a{color:var(--accent)}
+#maps-panel .heading{margin-bottom:4px}
+#map-trip{margin:0 0 14px;color:var(--muted);overflow-wrap:anywhere}
+#maps-status{margin:10px 0 0;padding:11px 13px;border-radius:9px;background:var(--deep);border:1px solid var(--line)}
+#route-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.route-card{min-width:0;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--deep);border-top:2px solid var(--accent)}
+.route-card[data-mode="transit"]{border-top-color:var(--green)}
+.route-card h3{margin:0 0 12px;font-size:16px}
+.route-card dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:10px;margin:0}
+.route-card dt{color:var(--muted);font-size:12px}
+.route-card dd{margin:2px 0 0;font-size:clamp(17px,2vw,24px);font-weight:720;letter-spacing:-.025em}
+.route-card p{color:var(--muted);margin:0;overflow-wrap:anywhere}
+#maps-key-form{margin-top:10px;max-width:510px}
+#maps-key-status:empty{display:none}
+@media(max-width:620px){#route-summary{grid-template-columns:1fr}.route-card{padding:13px}}
+</style>
 </head>
 <body>
 <header><div class="mast"><div class="logo">Pune<span>Fare</span></div><small>Synthetic research prototype</small></div></header>
@@ -76,7 +91,21 @@ table{width:100%;border-collapse:collapse;text-align:left}th{font-size:12px;colo
 </div>
 <section class="panel" id="maps-panel" aria-labelledby="maps-title" hidden>
 <h2 class="heading" id="maps-title">Google Maps route estimates</h2>
-<p id="maps-status" role="status" hidden></p><ul id="route-summary" hidden></ul>
+<p id="map-trip"></p>
+<p id="maps-status" role="status" hidden></p>
+<div id="route-summary" aria-live="polite" hidden></div>
+<template id="route-card-template">
+<article class="route-card"><h3></h3><dl></dl><p hidden></p></article>
+</template>
+<details id="maps-settings" class="settings" hidden>
+<summary>Add or update Google Maps API key</summary>
+<form id="maps-key-form">
+<label for="maps-key">Google Maps API key</label>
+<input id="maps-key" type="password" required minlength="20" maxlength="200" autocomplete="off" spellcheck="false">
+<div class="actions"><button type="submit">Save key and load route</button><small>Kept until the server stops.</small></div>
+<p id="maps-key-status" role="status"></p>
+</form>
+</details>
 </section>
 <details><summary>About this prediction</summary><p id="method"></p><p>All fares, distances, ETAs, and forecast probabilities come from synthetic data. They are for demonstrating the research workflow and have not been validated against real trips. Low, Typical, and High compare the current simulated fare with that provider’s usual fare for the selected route.</p></details>
 </div>
@@ -213,20 +242,60 @@ function resetRouteSummary() {
   routeRequest?.abort();
   routeRequest = undefined;
   byId('maps-panel').hidden = true;
+  byId('maps-key').value = '';
+  byId('maps-key-status').textContent = '';
   byId('route-summary').replaceChildren();
   byId('route-summary').hidden = true;
+}
+function renderRouteCard(group) {
+  const card = byId('route-card-template').content.firstElementChild.cloneNode(true);
+  const mode = group.mode || 'Route';
+  card.dataset.mode = mode.toLowerCase();
+  card.querySelector('h3').textContent = mode === 'DRIVE' ? 'Driving' : mode === 'TRANSIT' ? 'Transit' : mode;
+  const route = group.routes?.[0];
+  const metrics = card.querySelector('dl');
+  const values = [];
+  if (Number.isFinite(route?.distanceMeters)) {
+    values.push(['Distance', (route.distanceMeters / 1000).toFixed(1) + ' km']);
+  }
+  const seconds = Number.parseFloat(route?.duration);
+  if (Number.isFinite(seconds)) {
+    const minutes = Math.round(seconds / 60);
+    const time = minutes < 60 ? minutes + ' min' : Math.floor(minutes / 60) + ' h ' + minutes % 60 + ' min';
+    values.push(['Travel time', time]);
+  }
+  const fare = route?.localizedValues?.transitFare?.text;
+  if (fare) values.push(['Transit fare', fare]);
+  for (const [label,value] of values) {
+    const metric = document.createElement('div');
+    const term = document.createElement('dt');
+    const detail = document.createElement('dd');
+    term.textContent = label;
+    detail.textContent = value;
+    metric.append(term,detail);
+    metrics.append(metric);
+  }
+  if (group.error || !values.length) {
+    metrics.hidden = true;
+    const notice = card.querySelector('p');
+    notice.textContent = group.error || 'No route data available.';
+    notice.hidden = false;
+  }
+  return card;
 }
 async function loadRouteSummary() {
   if (routeRequest) return;
   byId('maps-panel').hidden = false;
+  const trip = {origin:model.origin,destination:model.routes[+byId('route').value][0]};
+  byId('map-trip').textContent = 'Kiwale campus → ' + trip.destination;
   if (location.protocol === 'file:') {
     byId('maps-status').hidden = false;
     byId('maps-status').textContent = 'Open PuneFare on its local server to load Google Maps route data.';
     return;
   }
+  byId('maps-settings').hidden = false;
   const request = new AbortController();
   routeRequest = request;
-  const trip = {origin:model.origin,destination:model.routes[+byId('route').value][0]};
   const status = byId('maps-status');
   const summary = byId('route-summary');
   summary.replaceChildren();
@@ -241,31 +310,50 @@ async function loadRouteSummary() {
     });
     const data = await response.json();
     if (routeRequest !== request) return;
+    if (data.code === 'MAPS_KEY_REQUIRED') byId('maps-settings').open = true;
     if (!response.ok) throw new Error(data.error || 'Route lookup unavailable.');
-    for (const group of data) {
-      const route = group.routes?.[0];
-      const metrics = [];
-      if (Number.isFinite(route?.distanceMeters)) metrics.push((route.distanceMeters/1000).toFixed(1)+' km');
-      if (typeof route?.duration === 'string' && Number.isFinite(Number.parseFloat(route.duration))) {
-        metrics.push(Math.round(Number.parseFloat(route.duration)/60)+' min');
-      }
-      const fare = route?.localizedValues?.transitFare?.text;
-      if (fare) metrics.push(fare+' transit fare');
-      const row = document.createElement('li');
-      row.textContent = group.error || (group.mode + ' · ' + (metrics.join(' · ') || 'No route returned'));
-      summary.append(row);
-    }
-    summary.hidden = false;
-    status.hidden = true;
+    const groups = data.map((group,index) => ({...group, mode:group.mode || (index === 0 ? 'Transit' : 'Driving')}));
+    const drivingFirst = groups.findIndex(group => group.mode === 'Driving');
+    if (drivingFirst > 0) groups.unshift(...groups.splice(drivingFirst,1));
+    summary.replaceChildren(...groups.map(renderRouteCard));
+    summary.hidden = groups.length === 0;
+    status.hidden = groups.length > 0;
+    if (!groups.length) status.textContent = 'No routes found for this trip.';
   } catch (error) {
     if (routeRequest === request) {
-      status.textContent = error.name === 'AbortError' ? 'Route lookup timed out. Run the forecast to try again.' : error.message.startsWith('Set GOOGLE_MAPS_API_KEY') ? 'The PuneFare server needs its Google Maps API key before it can load route data.' : error.message;
+      status.textContent = error.name === 'AbortError' ? 'Route lookup timed out. Run the forecast to try again.' : error.message;
     }
   } finally {
     clearTimeout(timeout);
     if (routeRequest === request) routeRequest = undefined;
   }
 }
+byId('maps-key-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const input = byId('maps-key');
+  const status = byId('maps-key-status');
+  const button = event.submitter;
+  button.disabled = true;
+  status.textContent = 'Saving the key for this server session…';
+  try {
+    const response = await fetch('/maps-key', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({key: input.value})
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error);
+    input.value = '';
+    status.textContent = '';
+    byId('maps-settings').open = false;
+    routeRequest?.abort();
+    routeRequest = undefined;
+    if (!byId('maps-panel').hidden) loadRouteSummary();
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
 function update() {
   const [hours,minutes] = byId('time').value.split(':').map(Number);
   const requested = hours*60 + minutes;

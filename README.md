@@ -30,16 +30,13 @@ Keep Terminal open and visit [http://127.0.0.1:8766/](http://127.0.0.1:8766/). I
 
 ### Optional Google Maps route estimates
 
-Use a valid Google Maps API key from a Google Cloud project with the **Routes API** and billing enabled. Stop the server with **Ctrl+C**, then run these commands in the project folder using the default macOS zsh shell:
+Use a valid key from a Google Cloud project with the **Routes API** and billing enabled.
 
-```zsh
-read -rs 'GOOGLE_MAPS_API_KEY?Paste your Google Maps API key, then press Enter: '
-printf '\n'
-export GOOGLE_MAPS_API_KEY
-python3 pune_transit.py
-```
+1. Open the local app and click **Run forecast** for a known route.
+2. In **Google Maps route estimates**, open **Add or update Google Maps API key**.
+3. Paste the key into the masked field and click **Save key and load route**.
 
-The key stays hidden while you paste. The server uses it to load Google driving and transit distance and duration when you click **Run forecast**. Transit fare appears when Google provides it. Keep the key out of source files and Git.
+The key stays in server memory until the server stops. You can also set `GOOGLE_MAPS_API_KEY` in the server’s terminal environment. The app displays driving and transit distance and travel time in separate cards. The transit fare appears when Google provides one.
 
 ## Dataset and development
 

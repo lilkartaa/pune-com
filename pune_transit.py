@@ -713,7 +713,7 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(404, {"error": "Page unavailable."})
 
     def do_POST(self):
-        if self.path not in ("/routes", "/places", "/cab-fares", "/search-places", "/search-drive"):
+        if self.path not in ("/routes", "/places", "/cab-fares", "/search-places", "/search-drive", "/maps-key"):
             self.reply(404, {"error": "Page unavailable."})
             return
         try:
@@ -721,6 +721,20 @@ class Handler(BaseHTTPRequestHandler):
             if not 0 < size <= 4096:
                 raise ValueError()
             data = json.loads(self.rfile.read(size))
+            if self.path == "/maps-key":
+                port = self.server.server_port
+                allowed = {f"http://127.0.0.1:{port}", f"http://localhost:{port}"}
+                if (self.headers.get("Origin") not in allowed
+                        or self.headers.get_content_type() != "application/json"):
+                    self.reply(403, {"error": "Open the local PuneFare page to enter a Google Maps key."})
+                    return
+                key = data["key"].strip()
+                if not re.fullmatch(r"[A-Za-z0-9_-]{20,200}", key):
+                    self.reply(400, {"error": "Paste the API key as plain text."})
+                    return
+                self.server.maps_key = key
+                self.reply(200, {"configured": True})
+                return
             if self.path == "/search-drive":
                 lon, lat = data["coordinates"]
                 if not all(type(value) in (int, float) for value in (lon, lat)) or not (73.5 <= lon <= 74.2 and 18.2 <= lat <= 18.9):
@@ -756,7 +770,7 @@ class Handler(BaseHTTPRequestHandler):
             except Exception:
                 self.reply(502, {"error": "The fare lookup could not finish. Try again."})
             return
-        key = os.environ.get("GOOGLE_MAPS_API_KEY", "").strip()
+        key = getattr(self.server, "maps_key", "") or os.environ.get("GOOGLE_MAPS_API_KEY", "").strip()
         if self.path == "/places":
             try:
                 self.reply(200, place_suggestions(query, key))
@@ -764,7 +778,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.reply(502, {"error": "Place suggestions are unavailable. Enter a full address or landmark."})
             return
         if not key:
-            self.reply(503, {"error": "Set GOOGLE_MAPS_API_KEY and restart. You can still open directions in Google Maps."})
+            self.reply(503, {"error": "Add your Google Maps API key to load route estimates.", "code": "MAPS_KEY_REQUIRED"})
             return
         with ThreadPoolExecutor(max_workers=2) as pool:
             jobs = [pool.submit(fetch_routes, origin, destination, mode, key, *ids) for mode in ("TRANSIT", "DRIVE")]
