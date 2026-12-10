@@ -10,6 +10,7 @@ from time import monotonic
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 ROZMO = "https://rozmo.in/cab-price-compare/"
@@ -656,6 +657,36 @@ def render_page(offline=False):
     return PAGE.replace("__DEMO_DATA__", data.replace("<", r"<"))
 
 
+def public_map_json(url):
+    result = subprocess.run(
+        ["curl", "--disable", "--silent", "--fail", "--max-time", "8", url],
+        capture_output=True, text=True, check=True, timeout=10,
+    )
+    return json.loads(result.stdout)
+
+
+def search_pune_places(query):
+    params = urlencode({"q": query, "bbox": "73.5,18.2,74.2,18.9", "limit": 6})
+    data = public_map_json("https://photon.komoot.io/api/?" + params)
+    places = []
+    for feature in data.get("features", []):
+        props = feature["properties"]
+        name = props.get("name") or props.get("street")
+        if name:
+            parts = dict.fromkeys(part for part in (name, props.get("district"), props.get("city"), props.get("state")) if part)
+            places.append({"label": ", ".join(parts), "coordinates": feature["geometry"]["coordinates"]})
+    return places
+
+
+def public_driving_route(coordinates):
+    lon, lat = coordinates
+    # Campus coordinates from its OpenStreetMap feature, via Photon.
+    url = f"https://router.project-osrm.org/route/v1/driving/73.7180188,18.6613457;{lon},{lat}?overview=false"
+    data = public_map_json(url)
+    route = data["routes"][0]
+    return {"distanceMeters": route["distance"], "durationSeconds": route["duration"]}
+
+
 class Handler(BaseHTTPRequestHandler):
     def send(self, status, content_type, content):
         self.send_response(status)
@@ -682,7 +713,7 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(404, {"error": "Page unavailable."})
 
     def do_POST(self):
-        if self.path not in ("/routes", "/places", "/cab-fares"):
+        if self.path not in ("/routes", "/places", "/cab-fares", "/search-places", "/search-drive"):
             self.reply(404, {"error": "Page unavailable."})
             return
         try:
@@ -690,7 +721,11 @@ class Handler(BaseHTTPRequestHandler):
             if not 0 < size <= 4096:
                 raise ValueError()
             data = json.loads(self.rfile.read(size))
-            if self.path == "/places":
+            if self.path == "/search-drive":
+                lon, lat = data["coordinates"]
+                if not all(type(value) in (int, float) for value in (lon, lat)) or not (73.5 <= lon <= 74.2 and 18.2 <= lat <= 18.9):
+                    raise ValueError()
+            elif self.path in ("/places", "/search-places"):
                 query = data["query"].strip()
                 if not 3 <= len(query) <= 120:
                     raise ValueError()
@@ -703,6 +738,13 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError()
         except (ValueError, KeyError, TypeError, AttributeError):
             self.reply(400, {"error": "Enter a valid pickup and destination."})
+            return
+        if self.path in ("/search-places", "/search-drive"):
+            try:
+                result = search_pune_places(query) if self.path == "/search-places" else public_driving_route((lon, lat))
+                self.reply(200, result)
+            except (OSError, ValueError, KeyError, IndexError, TypeError, subprocess.SubprocessError):
+                self.reply(502, {"error": "Public map data is unavailable for this request. Try again or use a nearby landmark."})
             return
         if self.path == "/cab-fares":
             try:

@@ -10,6 +10,10 @@ PuneFare compares simulated Ola, Rapido, and Uber fares from Symbiosis Skills an
 
 The standalone demo runs offline and requires no Python, installs, or API key. Google driving and transit estimates require the local server and a working Google Maps key. The prediction uses synthetic data.
 
+## Search beyond the known routes
+
+Start the local server and select **Search a route**. Enter a Pune-area destination or landmark, select the matching place, and click **Estimate route and fares**. The pickup stays at the Kiwale campus. Photon finds destinations and OSRM calculates road distance and typical driving time using OpenStreetMap. This mode needs internet access and uses public endpoints without an API key. Fare estimates use the project’s base fare and per-kilometre assumptions. Choose **Choose a known route** to use the trend predictor.
+
 ## Run the local server
 
 Open Terminal and change into the project folder. If you cloned it into the current directory, run:

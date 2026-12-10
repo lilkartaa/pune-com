@@ -148,7 +148,8 @@ def create_dataset():
                     "baseline": median(daily_prices),
                     "slots": [[summarize(bucket) for bucket in day] for day in cells],
                 }
-    return {"origin": ORIGIN, "routes": ROUTES, "providers": list(PROVIDERS), "horizons": HORIZONS,
+    return {"origin": ORIGIN, "routes": ROUTES, "providers": list(PROVIDERS), "fareRates": {name: rates[:2] for name, rates in PROVIDERS.items()},
+            "horizons": HORIZONS,
             "thresholds": thresholds, "waitThreshold": WAIT_THRESHOLD, "scoreWeights": SCORE_WEIGHTS,
             "records": TOTAL * len(ROUTES) * len(PROVIDERS), "model": model}
 
