@@ -19,7 +19,7 @@ table{width:100%;border-collapse:collapse;text-align:left}th{font-size:12px;colo
 [hidden]{display:none!important}details{margin:0 0 30px;color:var(--muted)}summary{cursor:pointer;color:var(--accent);width:fit-content}details p{margin:6px 0}code{color:var(--ink)}
 @media(max-width:800px){.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.field:first-child{grid-column:1/-1}.hero{padding-top:25px}}
 @media(max-width:620px){.mast,main{padding-inline:14px}.result-grid{grid-template-columns:1fr;gap:0}.panel{padding:14px}.mast small{font-size:11px}.metrics{gap:5px}.metric{padding:8px 6px}.metric small{font-size:11px}td,th{padding-inline:3px}}
-.destination{max-width:560px}.destination select{font-size:18px}.settings{margin:14px 0 0;border-top:1px solid var(--line);padding-top:10px}.settings .fields{margin-top:12px;grid-template-columns:repeat(4,minmax(0,1fr))}.settings summary{font-weight:600}.actions{min-height:24px}.actions button{padding:4px 10px;font-size:12px}.provider-pick{color:var(--accent);background:transparent;border:0;text-align:left;cursor:pointer;padding:5px 0;text-decoration:underline;text-underline-offset:3px}.selected .provider-pick{font-weight:750}.decision{font-size:clamp(28px,5vw,44px);letter-spacing:-.045em;line-height:1.1;margin:3px 0}.trend{font-size:18px;letter-spacing:0}.actions small{font-size:13px}@media(max-width:680px){.settings .fields{grid-template-columns:1fr 1fr}.settings .field:first-child{grid-column:auto}}.quotes{margin-bottom:14px}.quotes summary{font-weight:700}.quotes p{margin:8px 0;color:var(--muted)}#quote-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}#quote-fields span{font-size:12px;color:var(--muted)}.comparison{overflow-x:auto}.comparison td,.comparison th{font-size:13px}#run{font-size:15px;padding:9px 16px}#maps-status{color:var(--muted);margin-bottom:0}button:disabled{opacity:.6;cursor:wait}.hero + .actions{margin:0 0 14px}.hero + .actions button[aria-pressed=false]{background:var(--panel);border-color:var(--line)}#place-search{margin-bottom:12px}#search-status{color:var(--muted)}#search-result a{color:var(--accent)}
+.destination{max-width:560px}.destination select{font-size:18px}.settings{margin:14px 0 0;border-top:1px solid var(--line);padding-top:10px}.settings .fields{margin-top:12px;grid-template-columns:repeat(4,minmax(0,1fr))}.settings summary{font-weight:600}.actions{min-height:24px}.actions button{padding:4px 10px;font-size:12px}.decision{font-size:clamp(28px,5vw,44px);letter-spacing:-.045em;line-height:1.1;margin:3px 0}.trend{font-size:18px;letter-spacing:0}.actions small{font-size:13px}@media(max-width:680px){.settings .fields{grid-template-columns:1fr 1fr}.settings .field:first-child{grid-column:auto}}.quotes{margin-bottom:14px}.quotes summary{font-weight:700}.quotes p{margin:8px 0;color:var(--muted)}#quote-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}#quote-fields span{font-size:12px;color:var(--muted)}#run{font-size:15px;padding:9px 16px}#maps-status{color:var(--muted);margin-bottom:0}button:disabled{opacity:.6;cursor:wait}.hero + .actions{margin:0 0 14px}.hero + .actions button[aria-pressed=false]{background:var(--panel);border-color:var(--line)}#place-search{margin-bottom:12px}#search-status{color:var(--muted)}#search-result a{color:var(--accent)}
 #maps-panel .heading{margin-bottom:4px}
 #map-trip{margin:0 0 14px;color:var(--muted);overflow-wrap:anywhere}
 #maps-status{margin:10px 0 0;padding:11px 13px;border-radius:9px;background:var(--deep);border:1px solid var(--line)}
@@ -34,6 +34,20 @@ table{width:100%;border-collapse:collapse;text-align:left}th{font-size:12px;colo
 #maps-key-form{margin-top:10px;max-width:510px}
 #maps-key-status:empty{display:none}
 @media(max-width:620px){#route-summary{grid-template-columns:1fr}.route-card{padding:13px}}
+
+#providers{display:grid;gap:10px}
+.provider-card{background:var(--deep);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+.provider-card.selected{border-color:var(--accent)}
+.provider-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.provider-top h3{font-size:16px;margin:0}
+.provider-trend{border-radius:999px;padding:3px 8px;background:var(--panel);font-size:12px;font-weight:700;white-space:nowrap}
+.provider-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+.provider-facts dt{font-size:12px;color:var(--muted)}
+.provider-facts dd{margin:1px 0 0;font-weight:700;overflow-wrap:anywhere}
+.provider-facts div:first-child dd{font-size:18px}
+.provider-pick{margin-top:8px;border:1px solid var(--line);background:var(--panel);padding:4px 8px;color:var(--accent);cursor:pointer;font-size:12px}
+.provider-pick:hover{border-color:var(--accent)}
+.provider-viewing{display:block;margin-top:8px;font-size:12px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -87,7 +101,22 @@ table{width:100%;border-collapse:collapse;text-align:left}th{font-size:12px;colo
 <div class="bars" id="bars" aria-label="Trend probabilities"></div>
 <p class="advice"><strong id="advice"></strong><small id="reason"></small></p>
 </section>
-<section class="panel comparison"><h2 class="heading">Compare providers</h2><table><thead><tr><th scope="col">Provider</th><th scope="col">Your quote</th><th scope="col">Sim. fare</th><th scope="col">Sim. ETA</th><th scope="col">Trend</th></tr></thead><tbody id="providers"></tbody></table></section>
+<section class="panel comparison" aria-labelledby="comparison-title">
+<h2 class="heading" id="comparison-title">Compare providers</h2>
+<div id="providers"></div>
+<template id="provider-card-template">
+<article class="provider-card">
+<div class="provider-top"><h3></h3><span class="provider-trend"></span></div>
+<dl class="provider-facts">
+<div><dt>Simulated fare</dt><dd data-fare></dd></div>
+<div><dt>Your quote</dt><dd data-quote></dd></div>
+<div><dt>Pickup ETA (sim.)</dt><dd data-eta></dd></div>
+</dl>
+<button class="provider-pick" type="button" hidden>Select provider</button>
+<span class="provider-viewing" hidden>Viewing this forecast</span>
+</article>
+</template>
+</section>
 </div>
 <section class="panel" id="maps-panel" aria-labelledby="maps-title" hidden>
 <h2 class="heading" id="maps-title">Google Maps route estimates</h2>
@@ -385,31 +414,31 @@ function update() {
   byId('advice').textContent = difference === 0 ? 'Same median fare in both windows' :
     money(Math.abs(difference)) + (difference < 0 ? ' lower' : ' higher') + ' simulated median fare in ' + horizon + ' minutes';
   byId('reason').textContent = (provider.probs[0]*100).toFixed(1) + '% simulated chance of a fall. The demo uses a ' + Math.round(model.waitThreshold*100) + '% wait threshold.';
-  const rows = items.map(item => {
-    const row = document.createElement('tr');
-    if (item.name === provider.name) row.className = 'selected';
-    const nameCell = document.createElement('td');
-    const pick = document.createElement('button');
-    pick.type = 'button';
-    pick.className = 'provider-pick';
-    pick.textContent = item.name;
-    pick.setAttribute('aria-label','Inspect ' + item.name + ' forecast');
-    pick.setAttribute('aria-pressed',String(item.name === provider.name));
+  const cards = items.map(item => {
+    const card = byId('provider-card-template').content.firstElementChild.cloneNode(true);
+    const selected = item.name === provider.name;
+    card.classList.toggle('selected',selected);
+    card.querySelector('h3').textContent = item.name;
+    const trend = card.querySelector('.provider-trend');
+    trend.textContent = labels[item.mode];
+    trend.classList.add(classes[item.mode]);
+    const input = quoteInputs.get(item.name);
+    const quote = input.value && input.validity.valid ? quoteCurrency.format(input.valueAsNumber) : '—';
+    card.querySelector('[data-fare]').textContent = money(item.fare);
+    card.querySelector('[data-quote]').textContent = quote;
+    card.querySelector('[data-eta]').textContent = item.eta + ' min';
+    card.querySelector('.provider-viewing').hidden = !selected;
+    const pick = card.querySelector('.provider-pick');
+    pick.hidden = selected;
+    pick.setAttribute('aria-label','Select ' + item.name + ' for the next forecast');
     pick.addEventListener('click', () => {
       byId('provider').value = item.name;
       invalidateForecast();
       byId('run').focus();
     });
-    nameCell.append(pick);
-    row.append(nameCell);
-    const input = quoteInputs.get(item.name);
-    const quote = input.value && input.validity.valid ? quoteCurrency.format(input.valueAsNumber) : '—';
-    [quote,money(item.fare),item.eta + ' min',labels[item.mode]].forEach(value => {
-      const cell = document.createElement('td'); cell.textContent = value; row.append(cell);
-    });
-    return row;
+    return card;
   });
-  byId('providers').replaceChildren(...rows);
+  byId('providers').replaceChildren(...cards);
   byId('method').textContent = model.records.toLocaleString('en-IN') + ' synthetic five-minute observations over four weeks. ' +
     'The model uses earlier observations for this route, provider, day type, and time. The threshold for this horizon is ' +
     (model.thresholds[horizon]*100).toFixed(2) + '%, derived from the training split. ' +
