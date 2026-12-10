@@ -1,0 +1,120 @@
+{
+  "origin": "Pune Railway Station, Sangamvadi, Pune, Maharashtra, India",
+  "destination": "Deccan Gymkhana (P.M.P.M.L.), Pulachi Wadi, Deccan Gymkhana, Pune, Maharashtra, India",
+  "captured": "10 Dec 2026 at 1:07 AM IST",
+  "unavailable": {},
+  "fares": [
+    {
+      "provider": "Ola",
+      "name": "Auto",
+      "category": "Auto",
+      "price": "₹123",
+      "eta": "1 min away"
+    },
+    {
+      "provider": "Ola",
+      "name": "Auto Saas",
+      "category": "Auto",
+      "price": "₹123",
+      "eta": "1 min away"
+    },
+    {
+      "provider": "Ola",
+      "name": "Compact",
+      "category": "Cab",
+      "price": "₹115",
+      "eta": "1 min away"
+    },
+    {
+      "provider": "Ola",
+      "name": "Luxury Sedan",
+      "category": "Cab",
+      "price": "₹119",
+      "eta": "1 min away"
+    },
+    {
+      "provider": "Ola",
+      "name": "Economy Suv",
+      "category": "Cab",
+      "price": "₹152",
+      "eta": "1 min away"
+    },
+    {
+      "provider": "Ola",
+      "name": "Prime Plus",
+      "category": "Cab",
+      "price": "₹222",
+      "eta": "2 min away"
+    },
+    {
+      "provider": "Ola",
+      "name": "Bike Package",
+      "category": "Other rides",
+      "price": "₹63",
+      "eta": ""
+    },
+    {
+      "provider": "Ola",
+      "name": "Priority",
+      "category": "Other rides",
+      "price": "₹146",
+      "eta": "1 min away"
+    },
+    {
+      "provider": "Rapido",
+      "name": "Auto Lite",
+      "category": "Auto",
+      "price": "₹117",
+      "eta": "4 min away"
+    },
+    {
+      "provider": "Rapido",
+      "name": "Auto",
+      "category": "Auto",
+      "price": "₹135",
+      "eta": "4 min away"
+    },
+    {
+      "provider": "Rapido",
+      "name": "Auto Priority",
+      "category": "Auto",
+      "price": "₹139",
+      "eta": "4 min away"
+    },
+    {
+      "provider": "Rapido",
+      "name": "Cab Economy",
+      "category": "Cab",
+      "price": "₹137",
+      "eta": "3 min away"
+    },
+    {
+      "provider": "Rapido",
+      "name": "Cab Premium",
+      "category": "Cab",
+      "price": "₹203",
+      "eta": "3 min away"
+    },
+    {
+      "provider": "Rapido",
+      "name": "Cab XL",
+      "category": "Cab",
+      "price": "₹226",
+      "eta": "3 min away"
+    },
+    {
+      "provider": "Rapido",
+      "name": "Bike",
+      "category": "Other rides",
+      "price": "₹63",
+      "eta": "3 min away"
+    },
+    {
+      "provider": "Rapido",
+      "name": "Cab Priority",
+      "category": "Other rides",
+      "price": "₹155",
+      "eta": "3 min away"
+    }
+  ]
+}

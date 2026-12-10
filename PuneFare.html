@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Pune Commute Fare</title>
+<style>
+:root{color-scheme:dark;--bg:#0a0a0f;--surface:#111118;--raised:#1b1a28;--line:#2d2b3d;--text:#f0efff;--muted:#b1afc8;--accent:#a99eff;--ola:#f7c231;--rapido:#4db8ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse 780px 420px at 50% 0,#201839,var(--bg));color:var(--text);font:15px/1.5 system-ui,sans-serif}
+header{border-bottom:1px solid var(--line);padding:17px max(22px,calc((100vw - 900px)/2));background:#0a0a0fcc;font-size:20px;font-weight:800;letter-spacing:-.5px}header span,.hero em{color:var(--accent);font-style:normal}
+main{max-width:944px;margin:auto;padding:0 22px 44px}.hero{padding:46px 0 27px}.hero p{margin:12px 0 0;color:var(--muted)}h1{font-size:clamp(32px,6vw,56px);letter-spacing:-.055em;line-height:1.05;margin:0}h2{margin:0;font-size:19px}
+form,article{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:22px}.fields,.fare-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.fields{margin-top:16px}.field{min-width:0;position:relative}
+label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-bottom:6px}input{width:100%;background:var(--raised);border:1px solid var(--line);border-radius:9px;padding:11px;color:var(--text);font:inherit}
+button{cursor:pointer;font:inherit;color:var(--text);border:1px solid var(--line);background:var(--raised);border-radius:9px;padding:9px 13px}button:hover{border-color:var(--accent)}button:disabled{opacity:.55;cursor:wait}a{color:var(--accent)}:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.actions,.examples{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.actions{margin-top:12px}.examples{margin-top:15px}.examples button{font-size:12px;padding:5px 9px;color:var(--muted)}[hidden]{display:none!important}.mode-switch{margin-bottom:12px;display:flex;gap:7px}.mode-switch button[aria-pressed=true],.demo-routes button[aria-pressed=true]{border-color:var(--accent);background:#2c2448}.demo-panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px}.demo-panel p{margin:4px 0 0;color:var(--muted)}.demo-routes{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.demo-routes button{text-align:left}.demo-routes small{display:block;color:var(--muted)}#cab-button{background:#7966f1;color:#fff;border-color:#7966f1;font-weight:700}
+.suggestions:empty{display:none}.suggestions{margin-top:6px;border:1px solid var(--line);padding:4px;border-radius:9px;background:var(--raised)}.suggestions button{display:block;width:100%;border-color:transparent;background:transparent;text-align:left;font-size:13px}.suggestions button:hover{background:#292440}
+#places-status{color:var(--muted);display:block;margin-top:6px}#places-status:empty,#status:empty{display:none}#status{color:var(--muted);margin:22px 0 12px}#results:not(.fare-grid) article+article{margin-top:10px}
+article[data-provider=Ola] h2{color:var(--ola)}article[data-provider=Rapido] h2{color:var(--rapido)}.ride{margin:0;padding:10px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:9px}.ride:last-child{border-bottom:0}.ride small{display:block;color:var(--muted)}.ride strong{white-space:nowrap;color:var(--text)}article h2{margin-bottom:10px}
+@media(max-width:600px){.fields,.fare-grid{grid-template-columns:1fr}.hero{padding-top:32px}form,article{padding:16px}}
+</style>
+<body>
+<header>Pune<span>Fare</span></header>
+<main>
+<div class="hero"><h1>Compare fares across <em>Pune.</em></h1><p>Compare Ola and Rapido fares for a trip across the city.</p></div>
+<div class="mode-switch" aria-label="Fare mode" hidden>
+<button type="button" id="demo-mode" aria-pressed="true">Demo mode</button>
+<button type="button" id="live-mode" aria-pressed="false">Live mode</button>
+</div>
+<section class="demo-panel" aria-labelledby="demo-heading">
+<h2 id="demo-heading">Choose a demo route</h2>
+<p>These examples work offline and are labeled as recorded or illustrative.</p>
+<div class="demo-routes"></div>
+</section>
+<form hidden>
+<h2>Enter your route</h2>
+<div class="fields">
+<div class="field"><label for="pickup">Pickup</label><input id="pickup" name="origin" autocomplete="off" placeholder="e.g. Wakad" required maxlength="300"><div class="suggestions" id="origin-suggestions"></div></div>
+<div class="field"><label for="drop">Destination</label><input id="drop" name="destination" autocomplete="off" placeholder="e.g. Baner" required maxlength="300"><div class="suggestions" id="destination-suggestions"></div></div>
+</div>
+<div class="examples" aria-label="Demo routes">
+<button type="button" data-origin="Wakad, Pune" data-destination="Baner, Pune">Wakad → Baner</button>
+<button type="button" data-origin="Pune Railway Station, Sangamvadi, Pune" data-destination="Deccan Gymkhana (P.M.P.M.L.)">Railway Station → Deccan</button>
+<button type="button" data-origin="Symbiosis Skills &amp; Professional University, Kiwale, Pune" data-destination="Baner, Pune">Symbiosis Kiwale → Baner</button>
+</div>
+<small id="places-status" role="status"></small>
+<div class="actions"><button type="button" id="cab-button">Fetch Ola &amp; Rapido fares</button><button type="submit">Compare transit routes</button><a id="maps" target="_blank" rel="noopener">Open in Google Maps</a></div>
+</form>
+<p id="status" role="status"></p><section id="results" aria-label="Trip results"></section>
+</main>
+<script id="demo-data" type="application/json">{"offline": true, "routes": [{"origin": "Pune Railway Station, Sangamvadi, Pune, Maharashtra, India", "destination": "Deccan Gymkhana (P.M.P.M.L.), Pulachi Wadi, Deccan Gymkhana, Pune, Maharashtra, India", "captured": "10 Dec 2026 at 1:07 AM IST", "unavailable": {}, "fares": [{"provider": "Ola", "name": "Auto", "category": "Auto", "price": "₹123", "eta": "1 min away"}, {"provider": "Ola", "name": "Auto Saas", "category": "Auto", "price": "₹123", "eta": "1 min away"}, {"provider": "Ola", "name": "Compact", "category": "Cab", "price": "₹115", "eta": "1 min away"}, {"provider": "Ola", "name": "Luxury Sedan", "category": "Cab", "price": "₹119", "eta": "1 min away"}, {"provider": "Ola", "name": "Economy Suv", "category": "Cab", "price": "₹152", "eta": "1 min away"}, {"provider": "Ola", "name": "Prime Plus", "category": "Cab", "price": "₹222", "eta": "2 min away"}, {"provider": "Ola", "name": "Bike Package", "category": "Other rides", "price": "₹63", "eta": ""}, {"provider": "Ola", "name": "Priority", "category": "Other rides", "price": "₹146", "eta": "1 min away"}, {"provider": "Rapido", "name": "Auto Lite", "category": "Auto", "price": "₹117", "eta": "4 min away"}, {"provider": "Rapido", "name": "Auto", "category": "Auto", "price": "₹135", "eta": "4 min away"}, {"provider": "Rapido", "name": "Auto Priority", "category": "Auto", "price": "₹139", "eta": "4 min away"}, {"provider": "Rapido", "name": "Cab Economy", "category": "Cab", "price": "₹137", "eta": "3 min away"}, {"provider": "Rapido", "name": "Cab Premium", "category": "Cab", "price": "₹203", "eta": "3 min away"}, {"provider": "Rapido", "name": "Cab XL", "category": "Cab", "price": "₹226", "eta": "3 min away"}, {"provider": "Rapido", "name": "Bike", "category": "Other rides", "price": "₹63", "eta": "3 min away"}, {"provider": "Rapido", "name": "Cab Priority", "category": "Other rides", "price": "₹155", "eta": "3 min away"}], "title": "Railway Station → Deccan", "saved": true}, {"title": "Symbiosis Kiwale → Theobroma, Baner", "saved": true, "captured": "10 Dec 2026 at 12:51 AM IST (selected rides)", "origin": "Symbiosis Skills & Professional University., Mumbai - Pune Expressway, Kiwale, Pimpri-Chinchwad, Pune, Maharashtra, India", "destination": "Theobroma Bakery and Cake Shop - Balewadi, Pune, Balewadi High Street, Baner, Pune, Maharashtra, India", "fares": [{"provider": "Ola", "name": "Auto", "category": "Auto", "price": "₹317", "eta": "3 min away"}, {"provider": "Ola", "name": "Compact", "category": "Cab", "price": "₹267", "eta": "5 min away"}, {"provider": "Ola", "name": "Luxury Sedan", "category": "Cab", "price": "₹275", "eta": "5 min away"}, {"provider": "Ola", "name": "Prime Plus", "category": "Cab", "price": "₹373", "eta": "3 min away"}, {"provider": "Rapido", "name": "Auto", "category": "Auto", "price": "₹362", "eta": "5 min away"}, {"provider": "Rapido", "name": "Cab Economy", "category": "Cab", "price": "₹276", "eta": "6 min away"}, {"provider": "Rapido", "name": "Cab Premium", "category": "Cab", "price": "₹377", "eta": "7 min away"}, {"provider": "Rapido", "name": "Bike", "category": "Other rides", "price": "₹155", "eta": "11 min away"}], "unavailable": {}}, {"title": "Wakad → Baner", "illustrative": true, "origin": "Wakad, Pune", "destination": "Baner, Pune", "fares": [{"provider": "Ola", "name": "Auto", "category": "Auto", "price": "₹140–₹170", "eta": ""}, {"provider": "Ola", "name": "Compact", "category": "Cab", "price": "₹190–₹230", "eta": ""}, {"provider": "Rapido", "name": "Auto", "category": "Auto", "price": "₹135–₹165", "eta": ""}, {"provider": "Rapido", "name": "Cab Economy", "category": "Cab", "price": "₹180–₹225", "eta": ""}], "unavailable": {}}]}</script>
+<script>
+const form = document.querySelector('form');
+const status = document.querySelector('#status');
+const results = document.querySelector('#results');
+const button = form.querySelector('button[type="submit"]');
+const cabButton = document.querySelector('#cab-button');
+const placesStatus = document.querySelector('#places-status');
+const placeFields = ['origin', 'destination'];
+const placeIds = new Map();
+let applyingExample = false;
+let mode = "demo";
+for (const name of placeFields) {
+  const input = form.elements.namedItem(name);
+  const list = document.querySelector('#'+name+'-suggestions');
+  let timer;
+  let revision = 0;
+  let selection;
+  input.addEventListener('input', () => {
+    clearTimeout(timer);
+    const requestId = ++revision;
+    const query = input.value.trim();
+    placeIds.delete(name);
+    list.replaceChildren();
+    placesStatus.textContent = '';
+    if (selection?.text === query) {
+      if (selection.id) placeIds.set(name, selection.id);
+      return;
+    }
+    selection = undefined;
+    if (applyingExample || query.length < 3 || query.length > 120) return;
+    placesStatus.textContent = 'Finding places…';
+    timer = setTimeout(async () => {
+      try {
+        const response = await fetch('/places', {
+          signal:AbortSignal.timeout(15000),method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query})
+        });
+        const data = await response.json();
+        if (requestId !== revision || mode !== 'live') return;
+        if (!response.ok) throw new Error(data.error);
+        const {places, source} = data;
+        placesStatus.textContent = places.length
+          ? 'Place suggestions by ' + source
+          : 'No matching places. Try a full address or landmark.';
+        list.replaceChildren(...places.map(place => {
+          const option = document.createElement('button');
+          option.type = 'button';
+          option.textContent = place.text;
+          option.addEventListener('click', () => {
+            selection = place;
+            input.value = place.text;
+            input.focus();
+            input.dispatchEvent(new Event('input', {bubbles:true}));
+          });
+          return option;
+        }));
+      } catch (error) {
+        if (requestId === revision && mode === 'live') placesStatus.textContent = 'Place suggestions are unavailable. You can enter a full address.';
+      }
+    }, 350);
+  });
+}
+function trip() {
+  const data = Object.fromEntries(new FormData(form));
+  for (const name of placeFields) data[name+'Id'] = placeIds.get(name);
+  return data;
+}
+function updateLink() {
+  const {origin,destination} = trip();
+  const maps = document.querySelector('#maps');
+  maps.hidden = !(origin.trim() && destination.trim());
+  maps.href = 'https://www.google.com/maps/dir/?' +
+    new URLSearchParams({api:1,origin:origin+', Pune, India',destination:destination+', Pune, India',travelmode:'transit'});
+}
+function add(tag, text, parent) {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  parent.append(el);
+}
+function render(group) {
+  if (group.error) { add('p',group.error,results); return; }
+  if (!group.routes.length) { add('p','No '+group.mode.toLowerCase()+' route returned.',results); return; }
+  group.routes.forEach((route,index) => {
+    const card = document.createElement('article');
+    add('h2', group.mode + (group.routes.length > 1 ? ' option '+(index+1) : ''),card);
+    const metrics = [];
+    if (route.duration) metrics.push(Math.round(parseFloat(route.duration)/60)+' min');
+    if (route.distanceMeters !== undefined) metrics.push((route.distanceMeters/1000).toFixed(1)+' km');
+    add('p',metrics.join(' · '),card);
+    if (group.mode === 'Transit') {
+      const fare = route.localizedValues?.transitFare?.text;
+      add('p',fare ? 'Estimated fare '+fare : 'Fare unavailable',card);
+      const details = (route.legs ?? []).flatMap(leg => leg.steps ?? []).map(step => step.transitDetails).filter(Boolean);
+      details.forEach(d => {
+        const line = d.transitLine ?? {};
+        const stops = d.stopDetails ?? {};
+        add('p',[line.vehicle?.name?.text,line.nameShort || line.name,stops.departureStop?.name && stops.arrivalStop?.name ?
+          stops.departureStop.name+' → '+stops.arrivalStop.name : ''].filter(Boolean).join(' · '),card);
+      });
+    }
+    results.append(card);
+  });
+}
+let tripRevision = 0;
+for (const example of document.querySelectorAll('.examples button')) {
+  example.addEventListener('click', () => {
+    if (cabButton.disabled) return;
+    applyingExample = true;
+    for (const name of placeFields) {
+      const input = form.elements.namedItem(name);
+      input.value = example.dataset[name];
+      input.dispatchEvent(new Event('input', {bubbles:true}));
+    }
+    applyingExample = false;
+    cabButton.click();
+  });
+}
+form.addEventListener('input', () => {
+  tripRevision++;
+  status.textContent = '';
+  results.replaceChildren();
+  updateLink();
+});
+updateLink();
+const demoData = JSON.parse(document.querySelector('#demo-data').textContent);
+const demoRoutes = demoData.routes;
+const demoPanel = document.querySelector('.demo-panel');
+const demoMode = document.querySelector('#demo-mode');
+const liveMode = document.querySelector('#live-mode');
+const modeSwitch = document.querySelector('.mode-switch');
+const demoButtons = demoRoutes.map((route, index) => {
+  const option = document.createElement('button');
+  option.type = 'button';
+  option.textContent = route.title;
+  add('small', route.illustrative ? 'Illustrative example' : 'Recorded fares', option);
+  option.addEventListener('click', () => showDemo(index));
+  document.querySelector('.demo-routes').append(option);
+  return option;
+});
+let activeDemo = 0;
+function showDemo(index) {
+  activeDemo = index;
+  demoButtons.forEach((option, i) => option.setAttribute('aria-pressed', i === index));
+  renderFares(demoRoutes[index]);
+}
+function setMode(next) {
+  if (mode === next) return;
+  mode = next;
+  tripRevision++;
+  const live = mode === 'live';
+  demoPanel.hidden = live;
+  form.hidden = !live;
+  demoMode.setAttribute('aria-pressed', !live);
+  liveMode.setAttribute('aria-pressed', live);
+  status.textContent = '';
+  results.replaceChildren();
+  if (live) {
+    form.elements.namedItem('origin').focus();
+  } else {
+    showDemo(activeDemo);
+  }
+}
+modeSwitch.hidden = demoData.offline;
+demoMode.addEventListener('click', () => setMode('demo'));
+liveMode.addEventListener('click', () => setMode('live'));
+if (demoData.offline) showDemo(0);
+else setMode('live');
+
+cabButton.addEventListener('click', showFares);
+async function showFares() {
+  if (!form.reportValidity()) return;
+  results.classList.add('fare-grid');
+  results.replaceChildren();
+  cabButton.disabled = button.disabled = true;
+  const requestTrip = trip();
+  const revision = tripRevision;
+  status.textContent = 'Checking Ola and Rapido fares…';
+  try {
+    const response = await fetch('/cab-fares', {
+      signal:AbortSignal.timeout(55000),method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(requestTrip)
+    });
+    const data = await response.json();
+    if (revision !== tripRevision) return;
+    if (!response.ok) throw new Error(data.error);
+    renderFares(data);
+  } catch (error) {
+    if (revision !== tripRevision) return;
+    status.textContent = error.name === 'TimeoutError'
+      ? 'The live lookup took too long. You can still open the recorded examples in Demo mode.'
+      : error.message;
+  } finally {
+    cabButton.disabled = button.disabled = false;
+  }
+}
+function renderFares(data) {
+    results.classList.add('fare-grid');
+    results.replaceChildren();
+    const label = data.illustrative ? "Illustrative fares · " : data.saved
+      ? 'Saved demo fares from ' + data.captured + ' · '
+      : data.cached ? 'Recent fare estimates · ' : 'Live fare estimates · ';
+    status.textContent = label + data.origin+' → '+data.destination;
+    for (const provider of ['Ola', 'Rapido']) {
+      const card = document.createElement('article');
+      card.dataset.provider = provider;
+      add('h2', provider, card);
+      const fares = data.fares.filter(fare => fare.provider === provider);
+      if (!fares.length) {
+        add('p',data.unavailable[provider] || 'Unavailable for this trip.',card);
+      }
+      for (const fare of fares) {
+        const category = fare.category.toLowerCase() === fare.name.toLowerCase() ? '' : fare.category;
+        const row = document.createElement('div');
+        row.className = 'ride';
+        const info = document.createElement('div');
+        add('span',fare.name,info);
+        const details = [category,data.saved && fare.eta ? fare.eta + ' at capture' : fare.eta].filter(Boolean).join(' · ');
+        if (details) add('small',details,info);
+        row.append(info);
+        add('strong',fare.price,row);
+        card.append(row);
+      }
+      results.append(card);
+    }
+}
+form.addEventListener('submit',async event => {
+  event.preventDefault();
+  if (button.disabled || mode !== 'live') return;
+  const revision = tripRevision;
+  results.replaceChildren();
+  results.classList.remove('fare-grid');
+  status.textContent = 'Checking Google Maps routes…';
+  cabButton.disabled = button.disabled = true;
+  try {
+    const response = await fetch('/routes',{signal:AbortSignal.timeout(22000),method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(trip())});
+    const data = await response.json();
+    if (revision !== tripRevision) return;
+    if (!response.ok) throw new Error(data.error);
+    data.forEach(render);
+    status.textContent = 'Google Maps · Transit fares shown where available';
+  } catch (error) {
+    if (revision !== tripRevision) return;
+    status.textContent = error.name === 'TimeoutError'
+      ? 'Transit lookup took too long. You can open the route in Google Maps.'
+      : error.message;
+  } finally {
+    cabButton.disabled = button.disabled = false;
+  }
+});
+</script></html>

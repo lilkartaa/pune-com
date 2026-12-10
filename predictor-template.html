@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PuneFare · Fare Trend Predictor</title>
+<style>
+:root{color-scheme:dark;--bg:#0d0b14;--panel:#181524;--deep:#100e1b;--line:#363045;--muted:#c0b8d0;--ink:#f8f5ff;--accent:#bca6ff;--violet:#8058ee;--green:#87e4bd;--orange:#ffb796}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 82% 0%,#24153c 0%,transparent 43%),var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header{border-bottom:1px solid var(--line)}.mast,main{max-width:1140px;margin:auto;padding-inline:24px}.mast{height:62px;display:flex;align-items:center;justify-content:space-between;gap:12px}.logo{font-weight:850;font-size:22px;letter-spacing:-.055em}.logo span,.hero em{color:var(--accent);font-style:normal}.mast small{color:var(--muted);font-size:12px;text-align:right}
+.hero{padding:38px 0 22px}.hero h1{font-size:clamp(34px,6vw,60px);line-height:1.05;letter-spacing:-.06em;margin:0 0 8px}.hero p{margin:0;color:var(--muted);max-width:62ch}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:14px}.origin{font-size:13px;color:var(--muted);margin:0 0 14px}.origin strong{color:var(--ink)}
+.fields{display:grid;grid-template-columns:minmax(200px,2fr) repeat(4,minmax(100px,1fr));gap:10px}.field{display:flex;flex-direction:column;gap:5px;min-width:0}label{color:var(--muted);font-weight:700;font-size:12px}input,select,button{font:inherit;border-radius:9px}input,select{background:var(--deep);border:1px solid var(--line);color:var(--ink);padding:9px 10px;width:100%;min-height:42px}.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}.actions button{padding:9px 17px;border:1px solid var(--violet);color:white;background:#6a43d1;font-weight:720;cursor:pointer}.actions button:hover{background:#7952e2}.actions small{color:var(--muted)}:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.result-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:14px}.result-grid>.panel{min-width:0}.heading{font-size:16px;margin:0 0 10px}.kicker{color:var(--muted);font-size:13px;margin:0 0 4px}.trend{font-size:clamp(28px,5vw,44px);line-height:1.14;letter-spacing:-.05em;margin:0}.fall{color:var(--green)}.rise{color:var(--orange)}.flat{color:var(--accent)}
+.context{margin:6px 0 14px;color:var(--muted);overflow-wrap:anywhere}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.metric{background:var(--deep);border:1px solid var(--line);border-radius:9px;padding:9px 10px}.metric small{display:block;color:var(--muted);font-size:12px}.metric strong{font-size:clamp(14px,2.5vw,22px)}
+.bars{display:grid;gap:10px;margin-top:13px}.bar{display:grid;grid-template-columns:48px minmax(50px,1fr) 48px;align-items:center;gap:10px}.bar span:last-child{text-align:right}.track{height:9px;background:#332b44;border-radius:999px;overflow:hidden}.track span{display:block;height:100%;border-radius:inherit}.track .fall{background:var(--green)}.track .rise{background:var(--orange)}.track .flat{background:var(--accent)}
+.advice{border-top:1px solid var(--line);padding-top:10px;margin:15px 0 0}.advice strong{color:var(--accent)}.advice small{display:block;color:var(--muted);margin-top:3px}
+table{width:100%;border-collapse:collapse;text-align:left}th{font-size:12px;color:var(--muted);font-weight:650}td,th{padding:8px 6px;border-bottom:1px solid var(--line)}tr:last-child td{border-bottom:0}td:nth-child(2),td:nth-child(3){white-space:nowrap}tr.selected td:first-child{color:var(--accent);font-weight:750}
+[hidden]{display:none!important}details{margin:0 0 30px;color:var(--muted)}summary{cursor:pointer;color:var(--accent);width:fit-content}details p{margin:6px 0}code{color:var(--ink)}
+@media(max-width:800px){.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.field:first-child{grid-column:1/-1}.hero{padding-top:25px}}
+@media(max-width:620px){.mast,main{padding-inline:14px}.result-grid{grid-template-columns:1fr;gap:0}.panel{padding:14px}.mast small{font-size:11px}.metrics{gap:5px}.metric{padding:8px 6px}.metric small{font-size:11px}td,th{padding-inline:3px}}
+.destination{max-width:560px}.destination select{font-size:18px}.settings{margin:14px 0 0;border-top:1px solid var(--line);padding-top:10px}.settings .fields{margin-top:12px;grid-template-columns:repeat(4,minmax(0,1fr))}.settings summary{font-weight:600}.actions{min-height:24px}.actions button{padding:4px 10px;font-size:12px}.provider-pick{color:var(--accent);background:transparent;border:0;text-align:left;cursor:pointer;padding:5px 0;text-decoration:underline;text-underline-offset:3px}.selected .provider-pick{font-weight:750}.decision{font-size:clamp(28px,5vw,44px);letter-spacing:-.045em;line-height:1.1;margin:3px 0}.trend{font-size:18px;letter-spacing:0}.actions small{font-size:13px}@media(max-width:680px){.settings .fields{grid-template-columns:1fr 1fr}.settings .field:first-child{grid-column:auto}}.quotes{margin-bottom:14px}.quotes summary{font-weight:700}.quotes p{margin:8px 0;color:var(--muted)}#quote-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}#quote-fields span{font-size:12px;color:var(--muted)}.comparison{overflow-x:auto}.comparison td,.comparison th{font-size:13px}#run{font-size:15px;padding:9px 16px}#maps-status{color:var(--muted);margin-bottom:0}#route-summary{padding-left:20px;margin-bottom:0}button:disabled{opacity:.6;cursor:wait}</style>
+</head>
+<body>
+<header><div class="mast"><div class="logo">Pune<span>Fare</span></div><small>Synthetic research prototype</small></div></header>
+<main>
+<section class="hero"><h1>Will your Pune fare <em>change?</em></h1><p>Compare your own fare quotes and explore the predicted price trend for each provider.</p></section>
+<form id="forecast" class="panel">
+<p class="origin">Pickup <strong>Symbiosis Skills and Professional University, Kiwale</strong></p>
+<div class="field destination"><label for="route">Destination</label><select id="route" name="route"></select></div>
+<div class="actions"><button type="submit" id="run">Run forecast</button><small id="time-window"></small><button type="button" id="now" hidden>Use current Pune time</button></div>
+<details class="settings"><summary>Adjust forecast</summary><div class="fields">
+<div class="field"><label for="provider">Provider</label><select id="provider" name="provider"></select></div>
+<div class="field"><label for="day">Day type</label><select id="day" name="day"><option value="0">Weekday</option><option value="1">Weekend</option></select></div>
+<div class="field"><label for="time">Departure (IST)</label><input id="time" name="time" type="time" value="20:55" required></div>
+<div class="field"><label for="horizon">Forecast horizon</label><select id="horizon" name="horizon"><option value="10">10 minutes</option><option value="15" selected>15 minutes</option></select></div>
+</div>
+</details>
+</form>
+<details class="panel quotes"><summary>Add your own live prices (optional)</summary>
+<p>Enter the cab prices you see in each app for this route. Your quotes stay in this tab and clear when you change destination.</p>
+<div id="quote-fields"></div></details>
+<p id="notice" role="status">Choose your settings, then run the forecast.</p>
+<div class="result-grid" id="result" aria-live="polite" hidden>
+<section class="panel" aria-labelledby="decision"><p class="kicker" id="provider-label"></p><h2 class="decision" id="decision"></h2><p class="trend" id="trend"></p><p class="context" id="context"></p>
+<div class="metrics"><div class="metric"><small>Simulated now</small><strong id="fare"></strong></div><div class="metric"><small id="future-label">Simulated later</small><strong id="future"></strong></div><div class="metric"><small>Current fare level</small><strong id="level"></strong></div></div>
+<div class="bars" id="bars" aria-label="Trend probabilities"></div>
+<p class="advice"><strong id="advice"></strong><small id="reason"></small></p>
+</section>
+<section class="panel comparison"><h2 class="heading">Compare providers</h2><table><thead><tr><th scope="col">Provider</th><th scope="col">Your quote</th><th scope="col">Sim. fare</th><th scope="col">Sim. ETA</th><th scope="col">Trend</th></tr></thead><tbody id="providers"></tbody></table></section>
+</div>
+<section class="panel" id="maps-panel" aria-labelledby="maps-title" hidden>
+<h2 class="heading" id="maps-title">Google Maps route estimates</h2>
+<p id="maps-status" role="status" hidden></p><ul id="route-summary" hidden></ul>
+</section>
+<details><summary>About this prediction</summary><p id="method"></p><p>All fares, distances, ETAs, and forecast probabilities come from synthetic data. They are for demonstrating the research workflow and have not been validated against real trips. Low, Typical, and High compare the current simulated fare with that provider’s usual fare for the selected route.</p></details>
+</main>
+<script type="application/json" id="model">__MODEL__</script>
+<script>
+"use strict";
+const model = JSON.parse(document.querySelector('#model').textContent);
+const byId = id => document.getElementById(id);
+const form = byId('forecast');
+const money = value => new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(value);
+const labels = ['Fall','Stay flat','Rise'];
+const classes = ['fall','flat','rise'];
+
+function option(value,text) {
+  const node = document.createElement('option');
+  node.value = value;
+  node.textContent = text;
+  return node;
+}
+model.routes.forEach(([name],i) => byId('route').append(option(i,name)));
+model.providers.forEach(name => byId('provider').append(option(name,name)));
+byId('route').value = '8';
+try {
+  const saved = localStorage.getItem('punefare-destination');
+  const index = model.routes.findIndex(([name]) => name === saved);
+  if (index >= 0) byId('route').value = String(index);
+} catch {}
+let followingClock = true;
+const puneClock = new Intl.DateTimeFormat('en-GB',{
+  timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',hourCycle:'h23',weekday:'short'
+});
+function syncClock(force=false) {
+  if (!followingClock) return;
+  const parts = Object.fromEntries(puneClock.formatToParts(new Date()).map(part => [part.type,part.value]));
+  const day = ['Sat','Sun'].includes(parts.weekday) ? '1' : '0';
+  const minute = String(Math.floor(Number(parts.minute)/5)*5).padStart(2,'0');
+  const time = parts.hour+':'+minute;
+  if (!force && byId('time').value === time && byId('day').value === day) return;
+  byId('time').value = time;
+  byId('day').value = day;
+  showTimeWindow();
+}
+
+function timeBand(minute) {
+  if (minute >= 480 && minute < 600) return 'Morning peak';
+  if (minute >= 1080 && minute < 1260) return 'Evening peak';
+  if (minute >= 1320 || minute < 360) return 'Night';
+  return 'Off-peak';
+}
+function formatTime(minute) {
+  const hour = Math.floor(minute / 60);
+  return (hour % 12 || 12) + ':' + String(minute % 60).padStart(2,'0') + (hour < 12 ? ' AM' : ' PM');
+}
+function predictions(route, day, slot, horizon) {
+  return model.providers.map(name => {
+    const profile = model.model[route][name];
+    const [fare, eta, n, ten, fifteen] = profile.slots[day][slot];
+    const [fall, flat, rise, future] = horizon === 10 ? ten : fifteen;
+    const counts = [fall,flat,rise];
+    const total = fall + flat + rise;
+    const probs = counts.map(count => count / total);
+    const mode = [1,0,2].reduce((winner,i) => probs[i] > probs[winner] ? i : winner);
+    const level = fare < .90 * profile.baseline ? 'Low' : fare > 1.10 * profile.baseline ? 'High' : 'Typical';
+    return {name, fare, eta, n, future, probs, mode, level};
+  });
+}
+const quoteInputs = new Map();
+const quoteCurrency = new Intl.NumberFormat('en-IN', {style:'currency',currency:'INR',minimumFractionDigits:0,maximumFractionDigits:2});
+for (const name of model.providers) {
+  const field = document.createElement('div');
+  field.className = 'field';
+  const label = document.createElement('label');
+  label.textContent = name + ' quote (₹)';
+  const input = document.createElement('input');
+  input.id = 'quote-' + name;
+  label.htmlFor = input.id;
+  input.type = 'number';
+  input.min = '0.01';
+  input.step = '0.01';
+  input.placeholder = 'Optional';
+  const feedback = document.createElement('span');
+  feedback.id = input.id + '-feedback';
+  input.setAttribute('aria-describedby',feedback.id);
+  input.addEventListener('input', () => {
+    const valid = input.validity.valid;
+    feedback.textContent = !valid ? 'Enter a positive price with up to two decimals.' :
+      input.value ? 'Entered at ' + new Date().toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'}) + ' IST' : '';
+    input.setAttribute('aria-invalid',String(!valid));
+    invalidateForecast();
+  });
+  field.append(label,input,feedback);
+  byId('quote-fields').append(field);
+  quoteInputs.set(name,input);
+}
+function drawBars(probabilities) {
+  const bars = byId('bars');
+  bars.replaceChildren();
+  probabilities.forEach((probability, i) => {
+    const row = document.createElement('div');
+    row.className = 'bar';
+    const label = document.createElement('span');
+    label.textContent = ['Fall','Flat','Rise'][i];
+    const track = document.createElement('div');
+    track.className = 'track';
+    track.setAttribute('aria-hidden','true');
+    const fill = document.createElement('span');
+    fill.className = classes[i];
+    fill.style.width = (probability * 100) + '%';
+    track.append(fill);
+    const pct = document.createElement('span');
+    pct.textContent = (probability * 100).toFixed(1) + '%';
+    row.append(label,track,pct);
+    bars.append(row);
+  });
+}
+function showTimeWindow() {
+  const [hours,minutes] = byId('time').value.split(':').map(Number);
+  const requested = hours*60 + minutes;
+  const sampled = Math.floor(requested/5)*5;
+  byId('time-window').textContent = Number.isFinite(sampled)
+    ? [followingClock ? 'Leaving now' : 'Custom departure', byId('day').value === '1' ? 'Weekend' : 'Weekday',
+      timeBand(sampled),formatTime(sampled)+' IST'].join(' · ')
+    : 'Choose a departure time';
+}
+function invalidateForecast() {
+  if (byId('result').hidden) return;
+  byId('result').hidden = true;
+  byId('notice').hidden = false;
+  byId('notice').textContent = 'Settings changed. Run the forecast to update your results.';
+}
+let routeRequest;
+function resetRouteSummary() {
+  routeRequest?.abort();
+  routeRequest = undefined;
+  byId('maps-panel').hidden = true;
+  byId('route-summary').replaceChildren();
+  byId('route-summary').hidden = true;
+}
+async function loadRouteSummary() {
+  if (routeRequest) return;
+  byId('maps-panel').hidden = false;
+  if (location.protocol === 'file:') {
+    byId('maps-status').hidden = false;
+    byId('maps-status').textContent = 'Open PuneFare on its local server to load Google Maps route data.';
+    return;
+  }
+  const request = new AbortController();
+  routeRequest = request;
+  const trip = {origin:model.origin,destination:model.routes[+byId('route').value][0]};
+  const status = byId('maps-status');
+  const summary = byId('route-summary');
+  summary.replaceChildren();
+  summary.hidden = true;
+  status.hidden = false;
+  status.textContent = 'Loading routes from Google Maps…';
+  const timeout = setTimeout(() => request.abort(),20000);
+  try {
+    const response = await fetch('/routes',{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(trip), signal:request.signal
+    });
+    const data = await response.json();
+    if (routeRequest !== request) return;
+    if (!response.ok) throw new Error(data.error || 'Route lookup unavailable.');
+    for (const group of data) {
+      const route = group.routes?.[0];
+      const metrics = [];
+      if (Number.isFinite(route?.distanceMeters)) metrics.push((route.distanceMeters/1000).toFixed(1)+' km');
+      if (typeof route?.duration === 'string' && Number.isFinite(Number.parseFloat(route.duration))) {
+        metrics.push(Math.round(Number.parseFloat(route.duration)/60)+' min');
+      }
+      const fare = route?.localizedValues?.transitFare?.text;
+      if (fare) metrics.push(fare+' transit fare');
+      const row = document.createElement('li');
+      row.textContent = group.error || (group.mode + ' · ' + (metrics.join(' · ') || 'No route returned'));
+      summary.append(row);
+    }
+    summary.hidden = false;
+    status.hidden = true;
+  } catch (error) {
+    if (routeRequest === request) {
+      status.textContent = error.name === 'AbortError' ? 'Route lookup timed out. Run the forecast to try again.' : error.message.startsWith('Set GOOGLE_MAPS_API_KEY') ? 'The PuneFare server needs its Google Maps API key before it can load route data.' : error.message;
+    }
+  } finally {
+    clearTimeout(timeout);
+    if (routeRequest === request) routeRequest = undefined;
+  }
+}
+function update() {
+  const [hours,minutes] = byId('time').value.split(':').map(Number);
+  const requested = hours*60 + minutes;
+  if (!Number.isFinite(requested)) {
+    byId('notice').textContent = 'Choose a departure time to run a forecast.';
+    byId('notice').hidden = false;
+    byId('result').hidden = true;
+    return;
+  }
+  const route = +byId('route').value, day = +byId('day').value, horizon = +byId('horizon').value;
+  const slot = Math.floor(requested/5), sampled = slot*5;
+  const items = predictions(route,day,slot,horizon);
+  const provider = items.find(item => item.name === byId('provider').value);
+  const [destination,km] = model.routes[route];
+  byId('notice').hidden = true;
+  byId('result').hidden = false;
+  byId('provider-label').textContent = provider.name + ' · ' + horizon + '-minute forecast · ' + formatTime(sampled) + ' IST';
+  byId('trend').textContent = 'Likely to ' + labels[provider.mode].toLowerCase();
+  byId('trend').className = 'trend ' + classes[provider.mode];
+  byId('context').textContent = destination + ' · ' + km.toFixed(1) + ' km in simulation';
+  byId('fare').textContent = money(provider.fare);
+  byId('future-label').textContent = 'In ' + horizon + ' min';
+  byId('future').textContent = money(provider.future);
+  byId('level').textContent = provider.level;
+  drawBars(provider.probs);
+  const wait = provider.probs[0] >= model.waitThreshold;
+  byId('decision').textContent = wait ? 'Wait ' + horizon + ' minutes if flexible' : 'Book now if you’re ready';
+  const difference = provider.future - provider.fare;
+  byId('advice').textContent = difference === 0 ? 'Same median fare in both windows' :
+    money(Math.abs(difference)) + (difference < 0 ? ' lower' : ' higher') + ' simulated median fare in ' + horizon + ' minutes';
+  byId('reason').textContent = (provider.probs[0]*100).toFixed(1) + '% simulated chance of a fall. The demo uses a ' + Math.round(model.waitThreshold*100) + '% wait threshold.';
+  const rows = items.map(item => {
+    const row = document.createElement('tr');
+    if (item.name === provider.name) row.className = 'selected';
+    const nameCell = document.createElement('td');
+    const pick = document.createElement('button');
+    pick.type = 'button';
+    pick.className = 'provider-pick';
+    pick.textContent = item.name;
+    pick.setAttribute('aria-label','Inspect ' + item.name + ' forecast');
+    pick.setAttribute('aria-pressed',String(item.name === provider.name));
+    pick.addEventListener('click', () => {
+      byId('provider').value = item.name;
+      invalidateForecast();
+      byId('run').focus();
+    });
+    nameCell.append(pick);
+    row.append(nameCell);
+    const input = quoteInputs.get(item.name);
+    const quote = input.value && input.validity.valid ? quoteCurrency.format(input.valueAsNumber) : '—';
+    [quote,money(item.fare),item.eta + ' min',labels[item.mode]].forEach(value => {
+      const cell = document.createElement('td'); cell.textContent = value; row.append(cell);
+    });
+    return row;
+  });
+  byId('providers').replaceChildren(...rows);
+  byId('method').textContent = model.records.toLocaleString('en-IN') + ' synthetic five-minute observations over four weeks. ' +
+    'The model uses earlier observations for this route, provider, day type, and time. The threshold for this horizon is ' +
+    (model.thresholds[horizon]*100).toFixed(2) + '%, derived from the training split. ' +
+    'This scenario uses ' + provider.n + ' training observations.';
+}
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  syncClock();
+  update();
+  if (!byId('result').hidden) loadRouteSummary();
+});
+form.addEventListener('change', event => {
+  if (['day','time'].includes(event.target.id)) {
+    followingClock = false;
+    byId('now').hidden = false;
+  }
+  if (event.target.id === 'route') {
+    resetRouteSummary();
+    for (const input of quoteInputs.values()) {
+      input.value = '';
+      input.removeAttribute('aria-invalid');
+      byId(input.id + '-feedback').textContent = '';
+    }
+    try { localStorage.setItem('punefare-destination',model.routes[+event.target.value][0]); } catch {}
+  }
+  showTimeWindow();
+  invalidateForecast();
+});
+byId('now').addEventListener('click', () => {
+  followingClock = true;
+  byId('now').hidden = true;
+  syncClock(true);
+  invalidateForecast();
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden) syncClock(); });
+setInterval(syncClock, 30000);
+syncClock(true);
+</script>
+</body>
+</html>

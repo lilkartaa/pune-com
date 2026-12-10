@@ -1,0 +1,105 @@
+[
+  {
+    "title": "Symbiosis Kiwale → Theobroma, Baner",
+    "saved": true,
+    "captured": "10 Dec 2026 at 12:51 AM IST (selected rides)",
+    "origin": "Symbiosis Skills & Professional University., Mumbai - Pune Expressway, Kiwale, Pimpri-Chinchwad, Pune, Maharashtra, India",
+    "destination": "Theobroma Bakery and Cake Shop - Balewadi, Pune, Balewadi High Street, Baner, Pune, Maharashtra, India",
+    "fares": [
+      {
+        "provider": "Ola",
+        "name": "Auto",
+        "category": "Auto",
+        "price": "₹317",
+        "eta": "3 min away"
+      },
+      {
+        "provider": "Ola",
+        "name": "Compact",
+        "category": "Cab",
+        "price": "₹267",
+        "eta": "5 min away"
+      },
+      {
+        "provider": "Ola",
+        "name": "Luxury Sedan",
+        "category": "Cab",
+        "price": "₹275",
+        "eta": "5 min away"
+      },
+      {
+        "provider": "Ola",
+        "name": "Prime Plus",
+        "category": "Cab",
+        "price": "₹373",
+        "eta": "3 min away"
+      },
+      {
+        "provider": "Rapido",
+        "name": "Auto",
+        "category": "Auto",
+        "price": "₹362",
+        "eta": "5 min away"
+      },
+      {
+        "provider": "Rapido",
+        "name": "Cab Economy",
+        "category": "Cab",
+        "price": "₹276",
+        "eta": "6 min away"
+      },
+      {
+        "provider": "Rapido",
+        "name": "Cab Premium",
+        "category": "Cab",
+        "price": "₹377",
+        "eta": "7 min away"
+      },
+      {
+        "provider": "Rapido",
+        "name": "Bike",
+        "category": "Other rides",
+        "price": "₹155",
+        "eta": "11 min away"
+      }
+    ],
+    "unavailable": {}
+  },
+  {
+    "title": "Wakad → Baner",
+    "illustrative": true,
+    "origin": "Wakad, Pune",
+    "destination": "Baner, Pune",
+    "fares": [
+      {
+        "provider": "Ola",
+        "name": "Auto",
+        "category": "Auto",
+        "price": "₹140–₹170",
+        "eta": ""
+      },
+      {
+        "provider": "Ola",
+        "name": "Compact",
+        "category": "Cab",
+        "price": "₹190–₹230",
+        "eta": ""
+      },
+      {
+        "provider": "Rapido",
+        "name": "Auto",
+        "category": "Auto",
+        "price": "₹135–₹165",
+        "eta": ""
+      },
+      {
+        "provider": "Rapido",
+        "name": "Cab Economy",
+        "category": "Cab",
+        "price": "₹180–₹225",
+        "eta": ""
+      }
+    ],
+    "unavailable": {}
+  }
+]
