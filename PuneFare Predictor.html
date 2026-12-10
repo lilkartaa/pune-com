@@ -48,6 +48,24 @@ table{width:100%;border-collapse:collapse;text-align:left}th{font-size:12px;colo
 .provider-pick{margin-top:8px;border:1px solid var(--line);background:var(--panel);padding:4px 8px;color:var(--accent);cursor:pointer;font-size:12px}
 .provider-pick:hover{border-color:var(--accent)}
 .provider-viewing{display:block;margin-top:8px;font-size:12px;color:var(--muted)}
+
+#place-search label{display:block;margin-bottom:5px}
+.search-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.search-controls button{background:#6a43d1;border:1px solid var(--violet);color:white;padding:8px 14px;font-weight:720;cursor:pointer}
+.search-controls button:hover{background:#7952e2}
+#place-options{background:var(--deep);border:1px solid var(--line);border-radius:12px;padding:12px}
+#place-options .actions{margin-top:5px}
+#search-status:empty{display:none}
+#search-result{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+.search-trip{padding:14px;border-radius:12px;background:var(--deep);border:1px solid var(--line);margin-bottom:16px}
+.search-trip h3{margin:0 0 10px;font-size:19px;overflow-wrap:anywhere}
+.search-trip-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
+.search-trip-facts dt,.search-fare-card small{color:var(--muted);font-size:12px}
+.search-trip-facts dd,.search-fare-price{margin:2px 0;font-size:clamp(19px,3vw,27px);font-weight:750;letter-spacing:-.035em}
+#search-fares{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.search-fare-card h4{font-size:14px;margin:0}
+.search-source{margin:12px 0 0}
+@media(max-width:620px){#search-fares{grid-template-columns:1fr}.search-fare-card{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px}.search-fare-card small{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -63,8 +81,10 @@ table{width:100%;border-collapse:collapse;text-align:left}th{font-size:12px;colo
 <p class="origin">Pickup <strong>Symbiosis Skills and Professional University, Kiwale</strong></p>
 <form id="place-search">
 <label for="place-query">Destination or landmark</label>
+<div class="search-controls">
 <input id="place-query" required minlength="3" maxlength="120" placeholder="e.g. Aga Khan Palace">
-<div class="actions"><button type="submit">Search places</button></div>
+<button type="submit">Search places</button>
+</div>
 </form>
 <div id="place-options" class="field" hidden>
 <label for="place-match">Select the correct location</label>
@@ -73,9 +93,22 @@ table{width:100%;border-collapse:collapse;text-align:left}th{font-size:12px;colo
 </div>
 <p id="search-status" role="status"></p>
 <div id="search-result" hidden>
-<p id="search-metrics"></p>
-<table><thead><tr><th scope="col">Provider</th><th scope="col">Estimated fare</th></tr></thead><tbody id="search-fares"></tbody></table>
-<p class="origin">Fare estimates use the project’s base fare and per-kilometre rates. Road distance and travel time come from OSRM using <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> data. Travel time uses typical road speeds.</p>
+<section class="search-trip" aria-labelledby="search-destination">
+<p class="kicker">Kiwale campus →</p>
+<h3 id="search-destination"></h3>
+<dl class="search-trip-facts">
+<div><dt>Road distance</dt><dd id="search-distance"></dd></div>
+<div><dt>Estimated driving time</dt><dd id="search-duration"></dd></div>
+</dl>
+</section>
+<section aria-labelledby="search-fares-title">
+<h3 class="heading" id="search-fares-title">Estimated cab fares</h3>
+<div id="search-fares"></div>
+<p class="origin search-source">Fares use the project’s base fare and per-kilometre rates. Distance and typical driving time come from OSRM using <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> data.</p>
+</section>
+<template id="search-fare-template">
+<article class="provider-card search-fare-card"><h4></h4><p class="search-fare-price"></p><small></small></article>
+</template>
 </div>
 </section>
 <div id="known-route">
@@ -543,16 +576,18 @@ byId('estimate-route').addEventListener('click', () => {
   if (!place) return;
   requestMap('/search-drive',{coordinates:place.coordinates},'Calculating driving distance…', route => {
     const km = route.distanceMeters / 1000;
-    byId('search-metrics').textContent = place.label + ' · ' + km.toFixed(1) + ' km · ' + Math.round(route.durationSeconds / 60) + ' min by road';
+    const minutes = Math.round(route.durationSeconds / 60);
+    byId('search-destination').textContent = place.label;
+    byId('search-distance').textContent = km.toFixed(1) + ' km';
+    byId('search-duration').textContent = minutes < 60 ? minutes + ' min' :
+      Math.floor(minutes / 60) + ' h ' + minutes % 60 + ' min';
     byId('search-fares').replaceChildren(...model.providers.map(name => {
       const [base,perKm] = model.fareRates[name];
-      const row = document.createElement('tr');
-      for (const value of [name,money(base + perKm * km)]) {
-        const cell = document.createElement('td');
-        cell.textContent = value;
-        row.append(cell);
-      }
-      return row;
+      const card = byId('search-fare-template').content.firstElementChild.cloneNode(true);
+      card.querySelector('h4').textContent = name;
+      card.querySelector('.search-fare-price').textContent = money(base + perKm * km);
+      card.querySelector('small').textContent = 'Base ' + money(base) + ' + ₹' + perKm.toLocaleString('en-IN') + '/km';
+      return card;
     }));
     byId('search-result').hidden = false;
   });
