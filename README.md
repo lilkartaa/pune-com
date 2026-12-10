@@ -1,6 +1,6 @@
 # PuneFare Trend Predictor
 
-PuneFare compares simulated Ola, Rapido, and Uber fares from Symbiosis Skills and Professional University, Kiwale, to 20 destinations. Choose a destination, optionally enter the quotes you see in each ride app, and click **Run forecast**. The app predicts whether the selected provider’s fare may fall, stay flat, or rise over the next 10 or 15 minutes. It displays simulated fares, pickup time estimates, and book-or-wait advice beside any manually entered quotes.
+PuneFare compares simulated Ola, Rapido, and Uber fares from Symbiosis Skills and Professional University, Kiwale, to 20 destinations. Choose a destination, optionally enter the quotes you see in each ride app, and click **Run forecast**. The app predicts whether the selected provider’s fare may fall, stay flat, or rise over the next 10 or 15 minutes. Each entered quote becomes that provider’s starting fare. The app compares it with synthetic future observations and updates the trend probabilities and advice. Blank quote fields use the simulated starting fare. Quotes above the simulation cap prompt a recheck before booking.
 
 ## Demo on another Mac
 

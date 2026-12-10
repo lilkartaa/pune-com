@@ -161,7 +161,8 @@ def summarize(bucket):
         counts = [1, 1, 1]
         for row in bucket:
             counts[row[index][0]] += 1
-        results.append([*counts, round(median(row[index][1] for row in bucket))])
+        prices = sorted(row[index][1] for row in bucket)
+        results.append([*counts, round(median(prices)), prices])
     return [round(median(row[0] for row in bucket)), round(median(row[1] for row in bucket)),
             len(bucket), *results]
 

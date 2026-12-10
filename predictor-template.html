@@ -125,12 +125,12 @@ table{width:100%;border-collapse:collapse;text-align:left}th{font-size:12px;colo
 </details>
 </form>
 <details class="panel quotes"><summary>Add your own live prices (optional)</summary>
-<p>Enter the cab prices you see in each app for this route. Your quotes stay in this tab and clear when you change destination.</p>
+<p>Enter the cab prices you see in each app for this route. Each quote becomes that provider’s starting price. Quotes clear when you change destination.</p>
 <div id="quote-fields"></div></details>
 <p id="notice" role="status">Choose your settings, then run the forecast.</p>
 <div class="result-grid" id="result" aria-live="polite" hidden>
 <section class="panel" aria-labelledby="decision"><p class="kicker" id="provider-label"></p><h2 class="decision" id="decision"></h2><p class="trend" id="trend"></p><p class="context" id="context"></p>
-<div class="metrics"><div class="metric"><small>Simulated now</small><strong id="fare"></strong></div><div class="metric"><small id="future-label">Simulated later</small><strong id="future"></strong></div><div class="metric"><small>Current fare level</small><strong id="level"></strong></div></div>
+<div class="metrics"><div class="metric"><small id="fare-label">Simulated now</small><strong id="fare"></strong></div><div class="metric"><small id="future-label">Simulated later</small><strong id="future"></strong></div><div class="metric"><small>Current fare level</small><strong id="level"></strong></div></div>
 <div class="bars" id="bars" aria-label="Trend probabilities"></div>
 <p class="advice"><strong id="advice"></strong><small id="reason"></small></p>
 </section>
@@ -169,7 +169,7 @@ table{width:100%;border-collapse:collapse;text-align:left}th{font-size:12px;colo
 </form>
 </details>
 </section>
-<details><summary>About this prediction</summary><p id="method"></p><p>All fares, distances, ETAs, and forecast probabilities come from synthetic data. They are for demonstrating the research workflow and have not been validated against real trips. Low, Typical, and High compare the current simulated fare with that provider’s usual fare for the selected route.</p></details>
+<details><summary>About this prediction</summary><p id="method"></p><p>Future fares, distances, ETAs, and forecast probabilities use synthetic data. Entered quotes are used as starting prices for the trend comparison. They are for demonstrating the research workflow and have not been validated against real trips. Low, Typical, and High compare the current simulated fare with that provider’s usual fare for the selected route.</p></details>
 </div>
 </main>
 <script type="application/json" id="model">__MODEL__</script>
@@ -226,13 +226,26 @@ function predictions(route, day, slot, horizon) {
   return model.providers.map(name => {
     const profile = model.model[route][name];
     const [fare, eta, n, ten, fifteen] = profile.slots[day][slot];
-    const [fall, flat, rise, future] = horizon === 10 ? ten : fifteen;
-    const counts = [fall,flat,rise];
-    const total = fall + flat + rise;
+    const [fall, flat, rise, future, futureFares] = horizon === 10 ? ten : fifteen;
+    const input = quoteInputs.get(name);
+    const quote = input.value && input.validity.valid && Number.isFinite(input.valueAsNumber) ? input.valueAsNumber : null;
+    const startingFare = quote ?? fare;
+    const counts = quote === null ? [fall,flat,rise] : [1,1,1];
+    if (quote !== null) {
+      const threshold = model.thresholds[horizon];
+      for (const nextFare of futureFares) {
+        const change = (nextFare - quote) / quote;
+        counts[change < -threshold ? 0 : change > threshold ? 2 : 1]++;
+      }
+    }
+    const total = counts.reduce((sum,count) => sum + count,0);
     const probs = counts.map(count => count / total);
     const mode = [1,0,2].reduce((winner,i) => probs[i] > probs[winner] ? i : winner);
-    const level = fare < .90 * profile.baseline ? 'Low' : fare > 1.10 * profile.baseline ? 'High' : 'Typical';
-    return {name, fare, eta, n, future, probs, mode, level};
+    const [base,rate] = model.fareRates[name];
+    const aboveCap = quote !== null && quote > 2 * Math.round(base + rate * model.routes[route][1]);
+    const level = aboveCap ? 'Unusually high' : startingFare < .90 * profile.baseline ? 'Low' :
+      startingFare > 1.10 * profile.baseline ? 'High' : 'Typical';
+    return {name, fare, quote, startingFare, aboveCap, eta, n, future, probs, mode, level};
   });
 }
 const quoteInputs = new Map();
@@ -436,17 +449,24 @@ function update() {
   byId('trend').textContent = 'Likely to ' + labels[provider.mode].toLowerCase();
   byId('trend').className = 'trend ' + classes[provider.mode];
   byId('context').textContent = destination + ' · ' + km.toFixed(1) + ' km in simulation';
-  byId('fare').textContent = money(provider.fare);
-  byId('future-label').textContent = 'In ' + horizon + ' min';
+  const hasQuote = provider.quote !== null;
+  byId('fare-label').textContent = hasQuote ? 'Your entered quote' : 'Simulated now';
+  byId('fare').textContent = hasQuote ? quoteCurrency.format(provider.quote) : money(provider.fare);
+  byId('future-label').textContent = 'Sim. in ' + horizon + ' min';
   byId('future').textContent = money(provider.future);
   byId('level').textContent = provider.level;
   drawBars(provider.probs);
   const wait = provider.probs[0] >= model.waitThreshold;
-  byId('decision').textContent = wait ? 'Wait ' + horizon + ' minutes if flexible' : 'Book now if you’re ready';
-  const difference = provider.future - provider.fare;
-  byId('advice').textContent = difference === 0 ? 'Same median fare in both windows' :
-    money(Math.abs(difference)) + (difference < 0 ? ' lower' : ' higher') + ' simulated median fare in ' + horizon + ' minutes';
-  byId('reason').textContent = (provider.probs[0]*100).toFixed(1) + '% simulated chance of a fall. The demo uses a ' + Math.round(model.waitThreshold*100) + '% wait threshold.';
+  byId('decision').textContent = provider.aboveCap ? 'Recheck this quote before booking' :
+    wait ? 'Wait ' + horizon + ' minutes if flexible' : 'Book now if you’re ready';
+  const difference = provider.future - provider.startingFare;
+  const comparison = hasQuote ? ' than your quote' : ' than the simulated starting fare';
+  byId('advice').textContent = difference === 0 ? 'The simulated future median matches the starting fare' :
+    money(Math.abs(difference)) + (difference < 0 ? ' lower' : ' higher') + comparison;
+  byId('reason').textContent = provider.aboveCap
+    ? 'This quote is above the simulation’s fare cap. Verify the destination, ride type, and any extra charges.'
+    : (provider.probs[0]*100).toFixed(1) + '% simulated chance of a fall' +
+      (hasQuote ? ' relative to your quote.' : '. The demo uses a ' + Math.round(model.waitThreshold*100) + '% wait threshold.');
   const cards = items.map(item => {
     const card = byId('provider-card-template').content.firstElementChild.cloneNode(true);
     const selected = item.name === provider.name;
@@ -455,8 +475,7 @@ function update() {
     const trend = card.querySelector('.provider-trend');
     trend.textContent = labels[item.mode];
     trend.classList.add(classes[item.mode]);
-    const input = quoteInputs.get(item.name);
-    const quote = input.value && input.validity.valid ? quoteCurrency.format(input.valueAsNumber) : '—';
+    const quote = item.quote === null ? '—' : quoteCurrency.format(item.quote);
     card.querySelector('[data-fare]').textContent = money(item.fare);
     card.querySelector('[data-quote]').textContent = quote;
     card.querySelector('[data-eta]').textContent = item.eta + ' min';
